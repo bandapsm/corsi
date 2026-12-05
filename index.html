@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corsi – Banda di Pont-Saint-Martin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corsi">
+<meta name="theme-color" content="#1f3a5f">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f2ee;
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2430; }
+  .box { max-width: 420px; padding: 28px 22px; text-align: center; }
+  img { width: 96px; height: 96px; }
+  h1 { font-size: 20px; margin: 14px 0 4px; }
+  .btn { display: block; margin: 22px 0 10px; padding: 15px; border-radius: 12px; background: #1f3a5f; color: #fff;
+    font-weight: 600; font-size: 17px; text-decoration: none; }
+  .aiuto { text-align: left; background: #fff; border: 1px solid #e3dfd7; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #555; }
+  .err { color: #b4382f; }
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="logo-corsi-512.png" alt="">
+  <h1>Registro lezioni</h1>
+  <div>Banda Musicale di Pont-Saint-Martin</div>
+  <div id="corpo"></div>
+</div>
+<script>
+  // ==== DA COMPILARE: URL della webapp Apps Script (termina con /exec) ====
+  var WEBAPP = 'https://script.google.com/macros/s/AKfycbyegGQiPEHw2viuhsyi-AtmCRDqUd8YrwjCkXtrMzVemp725PD37_Ow6sYh9FFtptiW/exec';
+  // ========================================================================
+
+  var parametri = new URLSearchParams(location.search);
+  var codice = parametri.get('t') || '';
+  try {                                   // Android: l'icona installata riapre la pagina senza parametri
+    if (codice) localStorage.setItem('codice', codice);
+    else codice = localStorage.getItem('codice') || '';
+  } catch (e) {}
+  var destinazione = WEBAPP + '?t=' + encodeURIComponent(codice);
+  var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var corpo = document.getElementById('corpo');
+
+  if (!codice) {
+    corpo.innerHTML = '<p class="err">Link non valido: manca il codice di accesso. Chiedi alla segreteria il tuo link personale.</p>';
+  } else if (standalone) {
+    location.replace(destinazione);       // aperta dall'icona sulla Home: si va subito al registro
+  } else {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    corpo.innerHTML = '<a class="btn" href="' + destinazione + '">Apri il registro</a>' +
+      '<div class="aiuto"><b>Aggiungi il registro alla schermata Home</b><br>' +
+      (ios ? 'In Safari tocca il pulsante <b>Condividi</b> (il quadrato con la freccia) e poi <b>Aggiungi alla schermata Home</b>.'
+           : 'In Chrome apri il menu <b>⋮</b> e scegli <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>).') +
+      '<br>Da quel momento ti basta toccare l\'icona CORSI.</div>';
+  }
+</script>
+</body>
+</html>
